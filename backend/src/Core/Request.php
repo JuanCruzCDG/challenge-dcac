@@ -1,0 +1,85 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Core;
+
+final class Request
+{
+    private string $method;
+    private string $path;
+    private array $params = [];
+    private array $query;
+    private ?array $body;
+
+    public function __construct()
+    {
+        $this->method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+        $uri = $_SERVER['REQUEST_URI'] ?? '/';
+        $path = parse_url($uri, PHP_URL_PATH);
+        $this->path = is_string($path) ? rtrim($path, '/') : '/';
+        if ($this->path === '') {
+            $this->path = '/';
+        }
+        $this->query = $_GET;
+        $this->body = $this->parseBody();
+    }
+
+    public function method(): string
+    {
+        return $this->method;
+    }
+
+    public function path(): string
+    {
+        return $this->path;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function query(): array
+    {
+        return $this->query;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function body(): array
+    {
+        return $this->body ?? [];
+    }
+
+    public function setParams(array $params): void
+    {
+        $this->params = $params;
+    }
+
+    public function param(string $key): ?string
+    {
+        return $this->params[$key] ?? null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function parseBody(): ?array
+    {
+        $contentType = $_SERVER['CONTENT_TYPE'] ?? $_SERVER['HTTP_CONTENT_TYPE'] ?? '';
+        $raw = file_get_contents('php://input');
+        if ($raw === false || trim($raw) === '') {
+            return [];
+        }
+
+        if (stripos($contentType, 'application/json') !== false) {
+            $decoded = json_decode($raw, true);
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                throw new ApiException('Invalid JSON body', 400);
+            }
+            return is_array($decoded) ? $decoded : [];
+        }
+
+        return [];
+    }
+}
