@@ -6,27 +6,27 @@ namespace App\Entity;
 
 final class Product
 {
-    private ?int $id;
-    private string $nombre;
-    private string $descripcion;
-    private float $precio;
+    private ?int    $id;
+    private string  $nombre;
+    private string  $descripcion;
+    private float   $precio;
     private ?string $createdAt;
     private ?string $updatedAt;
 
     public function __construct(
-        ?int $id,
-        string $nombre,
-        string $descripcion,
-        float $precio,
+        ?int    $id,
+        string  $nombre,
+        float   $precio,
+        string  $descripcion,
         ?string $createdAt = null,
         ?string $updatedAt = null
     ) {
-        $this->id = $id;
-        $this->nombre = $nombre;
+        $this->id          = $id;
+        $this->nombre      = $nombre;
+        $this->precio      = $precio;
         $this->descripcion = $descripcion;
-        $this->precio = $precio;
-        $this->createdAt = $createdAt;
-        $this->updatedAt = $updatedAt;
+        $this->createdAt   = $createdAt;
+        $this->updatedAt   = $updatedAt;
     }
 
     /**
@@ -35,12 +35,12 @@ final class Product
     public static function fromRow(array $row): self
     {
         return new self(
-            isset($row['id']) ? (int) $row['id'] : null,
-            (string) ($row['nombre'] ?? ''),
+                isset($row['id'])         ?    (int) $row['id']         : null,
+            (string) ($row['nombre']      ?? ''),
+             (float) ($row['precio']      ??  0),
             (string) ($row['descripcion'] ?? ''),
-            (float) ($row['precio'] ?? 0),
-            isset($row['created_at']) ? (string) $row['created_at'] : null,
-            isset($row['updated_at']) ? (string) $row['updated_at'] : null
+                isset($row['created_at']) ? (string) $row['created_at'] : null,
+                isset($row['updated_at']) ? (string) $row['updated_at'] : null
         );
     }
 
@@ -80,12 +80,12 @@ final class Product
     public function toArray(): array
     {
         return [
-            'id' => $this->id,
-            'nombre' => $this->nombre,
+            'id'          => $this->id,
+            'nombre'      => $this->nombre,
             'descripcion' => $this->descripcion,
-            'precio' => round($this->precio, 2),
-            'created_at' => $this->createdAt,
-            'updated_at' => $this->updatedAt,
+            'precio'      => round($this->precio, 2),
+            'created_at'  => $this->createdAt,
+            'updated_at'  => $this->updatedAt,
         ];
     }
 }

@@ -10,16 +10,16 @@ final class Autoloader
     {
         spl_autoload_register(function (string $class) use ($baseDir): void {
             $prefix = 'App\\';
-            if (strncmp($prefix, $class, strlen($prefix)) !== 0) {
-                return;
-            }
+
+            if (strncmp($prefix, $class, strlen($prefix)) !== 0) return;
 
             $relative = substr($class, strlen($prefix));
-            $file = rtrim($baseDir, '/\\') . DIRECTORY_SEPARATOR . str_replace('\\', DIRECTORY_SEPARATOR, $relative) . '.php';
+            $file     = rtrim($baseDir, '/\\') .
+                        DIRECTORY_SEPARATOR .
+                        str_replace('\\', DIRECTORY_SEPARATOR, $relative) .
+                        '.php';
 
-            if (is_file($file)) {
-                require_once $file;
-            }
+            if (is_file($file)) require_once $file;
         });
     }
 }

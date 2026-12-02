@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Config\Env;
-use App\Core\ApiException;
 use App\Entity\Product;
+use App\Core\ApiException;
 use App\Repository\ProductRepository;
 
 final class ProductService
@@ -24,6 +24,7 @@ final class ProductService
     public function listProducts(): array
     {
         $products = $this->repository->findAll();
+
         return array_map(fn(Product $p) => $this->toResponse($p), $products);
     }
 
@@ -33,9 +34,9 @@ final class ProductService
     public function getProduct(int $id): array
     {
         $product = $this->repository->findById($id);
-        if ($product === null) {
-            throw new ApiException('Product not found', 404);
-        }
+
+        if ($product === null) throw new ApiException('Producto no encontrado', 404);
+
         return $this->toResponse($product);
     }
 
@@ -45,8 +46,9 @@ final class ProductService
      */
     public function createProduct(array $input): array
     {
-        $data = $this->validate($input);
+        $data    = $this->validate($input);
         $product = $this->repository->create($data);
+
         return $this->toResponse($product);
     }
 
@@ -56,20 +58,19 @@ final class ProductService
      */
     public function updateProduct(int $id, array $input): array
     {
-        $data = $this->validate($input);
+        $data    = $this->validate($input);
         $product = $this->repository->update($id, $data);
-        if ($product === null) {
-            throw new ApiException('Product not found', 404);
-        }
+
+        if ($product === null) throw new ApiException('Producto no encontrado', 404);
+
         return $this->toResponse($product);
     }
 
     public function deleteProduct(int $id): void
     {
         $deleted = $this->repository->delete($id);
-        if (!$deleted) {
-            throw new ApiException('Product not found', 404);
-        }
+
+        if (!$deleted) throw new ApiException('Producto no encontrado', 404);
     }
 
     /**
@@ -80,39 +81,30 @@ final class ProductService
     {
         $errors = [];
 
-        $nombre = isset($input['nombre']) ? trim((string) $input['nombre']) : '';
+        $nombre      = isset($input['nombre']) ? trim((string) $input['nombre']) : '';
         $descripcion = isset($input['descripcion']) ? trim((string) $input['descripcion']) : '';
-        $precioRaw = $input['precio'] ?? null;
+        $precioRaw   = $input['precio'] ?? null;
 
-        if ($nombre === '') {
-            $errors['nombre'] = 'nombre is required';
-        } elseif (mb_strlen($nombre) > 255) {
-            $errors['nombre'] = 'nombre must be 255 characters or less';
+        if ($nombre === '')               $errors['nombre'] = 'nombre es obligatorio';
+        elseif (mb_strlen($nombre) > 255) $errors['nombre'] = 'nombre debe tener 255 caracteres o menos';
+
+        if ($descripcion === '') $errors['descripcion'] = 'descripcion es obligatorio';
+
+        switch (true) {
+            case $precioRaw === null:
+            case $precioRaw === '':       $errors['precio'] = 'precio es obligatorio'; break;
+            case !is_numeric($precioRaw): $errors['precio'] = 'precio debe ser numérico'; break;
+            default:
+                $precio = (float) $precioRaw;
+                if ($precio <= 0) $errors['precio'] = 'precio debe ser mayor que 0';
         }
 
-        if ($descripcion === '') {
-            $errors['descripcion'] = 'descripcion is required';
-        }
-
-        if ($precioRaw === null || $precioRaw === '') {
-            $errors['precio'] = 'precio is required';
-        } elseif (!is_numeric($precioRaw)) {
-            $errors['precio'] = 'precio must be numeric';
-        } else {
-            $precio = (float) $precioRaw;
-            if ($precio <= 0) {
-                $errors['precio'] = 'precio must be greater than 0';
-            }
-        }
-
-        if (!empty($errors)) {
-            throw new ApiException('Validation failed', 422, $errors);
-        }
+        if (!empty($errors)) throw new ApiException('Error de validación', 422, $errors);
 
         return [
-            'nombre' => $nombre,
-            'descripcion' => $descripcion,
-            'precio' => round((float) $precioRaw, 2),
+            'nombre'      => $nombre,
+            'precio'      => round((float) $precioRaw, 2),
+            'descripcion' => $descripcion
         ];
     }
 
@@ -121,13 +113,14 @@ final class ProductService
      */
     private function toResponse(Product $product): array
     {
-        $rate = Env::usdRate();
+        $rate      = Env::usdRate();
         $precioArs = $product->precio();
         $precioUsd = $rate > 0 ? round($precioArs / $rate, 2) : 0.0;
 
-        $data = $product->toArray();
-        $data['precio'] = round($precioArs, 2);
+        $data               = $product->toArray();
+        $data['precio']     = round($precioArs, 2);
         $data['precio_usd'] = $precioUsd;
+
         return $data;
     }
 }
