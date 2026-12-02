@@ -2,27 +2,28 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../src/Core/Autoloader.php';
+$rootPath = dirname(__DIR__);
 
-use App\Core\Autoloader;
-use App\Core\Router;
-use App\Core\Request;
-use App\Core\Response;
-use App\Core\ApiException;
-use App\Config\Database;
-use App\Config\Env;
+require_once $rootPath . '/src/Core/Autoloader.php';
 
-Autoloader::register(__DIR__ . '/../src');
+App\Core\Autoloader::register($rootPath . '/src');
 
 $requestUri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-$requestUri = rtrim($requestUri ?: '/', '/');
+$requestUri = is_string($requestUri) ? rtrim($requestUri, '/') : '/';
 if ($requestUri === '') {
     $requestUri = '/';
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($requestUri === '/' || $requestUri === '/index.html')) {
+    $appFile = __DIR__ . '/app.html';
+    if (!is_file($appFile)) {
+        http_response_code(500);
+        header('Content-Type: text/plain; charset=utf-8');
+        echo 'Frontend file not found.';
+        exit;
+    }
     header('Content-Type: text/html; charset=utf-8');
-    readfile(__DIR__ . '/app.html');
+    readfile($appFile);
     exit;
 }
 
@@ -36,34 +37,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
-set_exception_handler(function (Throwable $e): void {
-    if ($e instanceof ApiException) {
-        Response::json(['error' => $e->getMessage(), 'details' => $e->getDetails()], $e->getStatusCode());
+set_exception_handler(static function (Throwable $e): void {
+    if ($e instanceof App\Core\ApiException) {
+        App\Core\Response::json(['error' => $e->getMessage(), 'details' => $e->getDetails()], $e->getStatusCode());
         return;
     }
 
-    $isDebug = filter_var(Env::get('APP_DEBUG', 'false'), FILTER_VALIDATE_BOOLEAN);
-    Response::json([
+    $isDebug = filter_var(App\Config\Env::get('APP_DEBUG', 'false'), FILTER_VALIDATE_BOOLEAN);
+    App\Core\Response::json([
         'error' => 'Internal server error',
         'details' => $isDebug ? $e->getMessage() : null,
     ], 500);
 });
 
 try {
-    Env::load(__DIR__ . '/../.env');
-    Database::getInstance();
+    App\Config\Env::load($rootPath . '/.env');
+    App\Config\Database::getInstance();
 
-    $router = new Router();
-    require __DIR__ . '/../src/Routes/api.php';
+    $router = new App\Core\Router();
+    require $rootPath . '/src/Routes/api.php';
 
-    $request = new Request();
+    $request = new App\Core\Request();
     $router->dispatch($request);
 } catch (Throwable $e) {
-    if ($e instanceof ApiException) {
-        Response::json(['error' => $e->getMessage(), 'details' => $e->getDetails()], $e->getStatusCode());
+    if ($e instanceof App\Core\ApiException) {
+        App\Core\Response::json(['error' => $e->getMessage(), 'details' => $e->getDetails()], $e->getStatusCode());
     } else {
-        $isDebug = filter_var(Env::get('APP_DEBUG', 'false'), FILTER_VALIDATE_BOOLEAN);
-        Response::json([
+        $isDebug = filter_var(App\Config\Env::get('APP_DEBUG', 'false'), FILTER_VALIDATE_BOOLEAN);
+        App\Core\Response::json([
             'error' => 'Internal server error',
             'details' => $isDebug ? $e->getMessage() : null,
         ], 500);
