@@ -9,7 +9,7 @@ services:
       MYSQL_PASSWORD: ${DB_PASS:-app}
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS:-root}
     ports:
-      - "3306:3306"
+      - "5001:5001"
     volumes:
       - db_data:/var/lib/mysql
       - ./backend/database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
@@ -38,7 +38,7 @@ services:
       DB_CHARSET: utf8mb4
       PRECIO_USD: ${PRECIO_USD:-1200}
     ports:
-      - "8080:80"
+      - "7777:10"
     volumes:
       - ./backend:/var/www/html
 

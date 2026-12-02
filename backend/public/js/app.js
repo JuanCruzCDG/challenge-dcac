@@ -15,8 +15,13 @@
 
   var products = [];
 
+  if (!apiBaseInput.value.trim()) {
+    apiBaseInput.value = window.location.origin;
+  }
+
   function getApiBase() {
-    return apiBaseInput.value.replace(/\/+$/, '');
+    var value = apiBaseInput.value.trim().replace(/\/+$/, '');
+    return value || window.location.origin;
   }
 
   function showMessage(text, type) {
