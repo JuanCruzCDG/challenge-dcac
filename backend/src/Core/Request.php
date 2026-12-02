@@ -6,23 +6,23 @@ namespace App\Core;
 
 final class Request
 {
-    private string $method;
-    private string $path;
-    private array $params = [];
-    private array $query;
     private ?array $body;
+    private string $path;
+    private array  $query;
+    private string $method;
+    private array  $params = [];
 
     public function __construct()
     {
+        $uri          = $_SERVER['REQUEST_URI'] ?? '/';
+        $path         = parse_url($uri, PHP_URL_PATH);
+        $this->path   = is_string($path) ? rtrim($path, '/') : '/';
         $this->method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
-        $uri = $_SERVER['REQUEST_URI'] ?? '/';
-        $path = parse_url($uri, PHP_URL_PATH);
-        $this->path = is_string($path) ? rtrim($path, '/') : '/';
-        if ($this->path === '') {
-            $this->path = '/';
-        }
+
+        if ($this->path === '') $this->path = '/';
+
         $this->query = $_GET;
-        $this->body = $this->parseBody();
+        $this->body  = $this->parseBody();
     }
 
     public function method(): string
@@ -67,16 +67,15 @@ final class Request
     private function parseBody(): ?array
     {
         $contentType = $_SERVER['CONTENT_TYPE'] ?? $_SERVER['HTTP_CONTENT_TYPE'] ?? '';
-        $raw = file_get_contents('php://input');
-        if ($raw === false || trim($raw) === '') {
-            return [];
-        }
+        $raw         = file_get_contents('php://input');
+
+        if ($raw === false || trim($raw) === '') return [];
 
         if (stripos($contentType, 'application/json') !== false) {
             $decoded = json_decode($raw, true);
-            if (json_last_error() !== JSON_ERROR_NONE) {
-                throw new ApiException('Invalid JSON body', 400);
-            }
+
+            if (json_last_error() !== JSON_ERROR_NONE) throw new ApiException('Cuerpo JSON inválido', 400);
+            
             return is_array($decoded) ? $decoded : [];
         }
 

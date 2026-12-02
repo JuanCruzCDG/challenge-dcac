@@ -16,6 +16,7 @@ class ApiException extends RuntimeException
     public function __construct(string $message, int $statusCode = 400, ?array $details = null)
     {
         parent::__construct($message, $statusCode);
+
         $this->details = $details;
     }
 
