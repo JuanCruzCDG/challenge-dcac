@@ -13,6 +13,14 @@ final class Product
     private ?string $createdAt;
     private ?string $updatedAt;
 
+    /**
+     * @param int|null $id
+     * @param string $nombre
+     * @param float $precio
+     * @param string $descripcion
+     * @param string|null $createdAt
+     * @param string|null $updatedAt
+     */
     public function __construct(
         ?int    $id,
         string  $nombre,
@@ -44,31 +52,49 @@ final class Product
         );
     }
 
+    /**
+     * @return int|null
+     */
     public function id(): ?int
     {
         return $this->id;
     }
 
+    /**
+     * @return string
+     */
     public function nombre(): string
     {
         return $this->nombre;
     }
 
+    /**
+     * @return string
+     */
     public function descripcion(): string
     {
         return $this->descripcion;
     }
 
+    /**
+     * @return float
+     */
     public function precio(): float
     {
         return $this->precio;
     }
 
+    /**
+     * @return string|null
+     */
     public function createdAt(): ?string
     {
         return $this->createdAt;
     }
 
+    /**
+     * @return string|null
+     */
     public function updatedAt(): ?string
     {
         return $this->updatedAt;

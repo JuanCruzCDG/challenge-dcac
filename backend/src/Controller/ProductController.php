@@ -13,11 +13,18 @@ final class ProductController
 {
     private ProductService $service;
 
+    /**
+     * @param ProductService $service
+     */
     public function __construct(ProductService $service)
     {
         $this->service = $service;
     }
 
+    /**
+     * @param Request $request
+     * @return void
+     */
     public function index(Request $request): void
     {
         $products = $this->service->listProducts();
@@ -25,6 +32,10 @@ final class ProductController
         Response::json(['data' => $products], 200);
     }
 
+    /**
+     * @param Request $request
+     * @return void
+     */
     public function show(Request $request): void
     {
         $id      = $this->parseId($request->param('id'));
@@ -33,6 +44,10 @@ final class ProductController
         Response::json(['data' => $product], 200);
     }
 
+    /**
+     * @param Request $request
+     * @return void
+     */
     public function store(Request $request): void
     {
         $product = $this->service->createProduct($request->body());
@@ -40,6 +55,10 @@ final class ProductController
         Response::json(['data' => $product], 201);
     }
 
+    /**
+     * @param Request $request
+     * @return void
+     */
     public function update(Request $request): void
     {
         $id      = $this->parseId($request->param('id'));
@@ -48,6 +67,10 @@ final class ProductController
         Response::json(['data' => $product], 200);
     }
 
+    /**
+     * @param Request $request
+     * @return void
+     */
     public function destroy(Request $request): void
     {
         $id = $this->parseId($request->param('id'));
@@ -56,6 +79,11 @@ final class ProductController
         http_response_code(204);
     }
 
+    /**
+     * @param string|null $raw
+     * @return int
+     * @throws ApiException cuando el id es inválido.
+     */
     private function parseId(?string $raw): int
     {
         if ($raw === null || !ctype_digit($raw) || (int) $raw <= 0) throw new ApiException('ID de producto inválido', 400);

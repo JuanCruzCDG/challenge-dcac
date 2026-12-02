@@ -8,6 +8,13 @@ final class Router
 {
     private array $routes = [];
 
+    /**
+     * Registra un manejador de ruta para el método HTTP y patrón dados.
+     *
+     * @param string $method
+     * @param string $pattern
+     * @param callable $handler
+     */
     public function add(string $method, string $pattern, callable $handler): void
     {
         [$regex, $keys] = $this->compile($pattern);
@@ -20,26 +27,56 @@ final class Router
         ];
     }
 
+    /**
+     * Registra una ruta GET.
+     *
+     * @param string $pattern
+     * @param callable $handler
+     */
     public function get(string $pattern, callable $handler): void
     {
         $this->add('GET', $pattern, $handler);
     }
 
+    /**
+     * Registra una ruta POST.
+     *
+     * @param string $pattern
+     * @param callable $handler
+     */
     public function post(string $pattern, callable $handler): void
     {
         $this->add('POST', $pattern, $handler);
     }
 
+    /**
+     * Registra una ruta PUT.
+     *
+     * @param string $pattern
+     * @param callable $handler
+     */
     public function put(string $pattern, callable $handler): void
     {
         $this->add('PUT', $pattern, $handler);
     }
 
+    /**
+     * Registra una ruta DELETE.
+     *
+     * @param string $pattern
+     * @param callable $handler
+     */
     public function delete(string $pattern, callable $handler): void
     {
         $this->add('DELETE', $pattern, $handler);
     }
 
+    /**
+     * Despacha la solicitud al manejador de ruta correspondiente.
+     *
+     * @param Request $request
+     * @throws ApiException cuando la ruta o el método no se encuentran.
+     */
     public function dispatch(Request $request): void
     {
         $path          = $request->path();
