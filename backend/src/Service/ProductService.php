@@ -13,6 +13,9 @@ final class ProductService
 {
     private ProductRepository $repository;
 
+    /**
+     * @param ProductRepository $repository
+     */
     public function __construct(ProductRepository $repository)
     {
         $this->repository = $repository;
@@ -29,7 +32,9 @@ final class ProductService
     }
 
     /**
+     * @param int $id
      * @return array<string, mixed>
+     * @throws ApiException cuando el producto no se encuentra.
      */
     public function getProduct(int $id): array
     {
@@ -43,6 +48,7 @@ final class ProductService
     /**
      * @param array<string, mixed> $input
      * @return array<string, mixed>
+     * @throws ApiException cuando falla la validación.
      */
     public function createProduct(array $input): array
     {
@@ -53,8 +59,10 @@ final class ProductService
     }
 
     /**
+     * @param int $id
      * @param array<string, mixed> $input
      * @return array<string, mixed>
+     * @throws ApiException cuando el producto no se encuentra.
      */
     public function updateProduct(int $id, array $input): array
     {
@@ -66,6 +74,11 @@ final class ProductService
         return $this->toResponse($product);
     }
 
+    /**
+     * @param int $id
+     * @return void
+     * @throws ApiException cuando el producto no se encuentra.
+     */
     public function deleteProduct(int $id): void
     {
         $deleted = $this->repository->delete($id);
@@ -76,6 +89,7 @@ final class ProductService
     /**
      * @param array<string, mixed> $input
      * @return array{nombre:string,descripcion:string,precio:float}
+     * @throws ApiException cuando falla la validación.
      */
     private function validate(array $input): array
     {
@@ -109,6 +123,7 @@ final class ProductService
     }
 
     /**
+     * @param Product $product
      * @return array<string, mixed>
      */
     private function toResponse(Product $product): array

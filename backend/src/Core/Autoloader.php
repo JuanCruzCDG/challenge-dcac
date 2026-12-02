@@ -6,6 +6,11 @@ namespace App\Core;
 
 final class Autoloader
 {
+    /**
+     * Registra el autoload PSR-4 para el espacio de nombres App.
+     *
+     * @param string $baseDir
+     */
     public static function register(string $baseDir): void
     {
         spl_autoload_register(function (string $class) use ($baseDir): void {

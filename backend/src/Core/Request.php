@@ -25,11 +25,17 @@ final class Request
         $this->body  = $this->parseBody();
     }
 
+    /**
+     * @return string
+     */
     public function method(): string
     {
         return $this->method;
     }
 
+    /**
+     * @return string
+     */
     public function path(): string
     {
         return $this->path;
@@ -51,11 +57,18 @@ final class Request
         return $this->body ?? [];
     }
 
+    /**
+     * @param array $params
+     */
     public function setParams(array $params): void
     {
         $this->params = $params;
     }
 
+    /**
+     * @param string $key
+     * @return string|null
+     */
     public function param(string $key): ?string
     {
         return $this->params[$key] ?? null;

@@ -7,7 +7,10 @@ namespace App\Core;
 final class Response
 {
     /**
+     * Envía una respuesta JSON con el código de estado HTTP dado.
+     *
      * @param mixed $data
+     * @param int $status
      */
     public static function json($data, int $status = 200): void
     {

@@ -10,6 +10,11 @@ final class Env
 {
     private static bool $loaded = false;
 
+    /**
+     * Carga las variables de entorno desde un archivo .env.
+     *
+     * @param string $path Ruta del archivo .env.
+     */
     public static function load(string $path): void
     {
         if (self::$loaded || !is_file($path) || !is_readable($path)) { self::$loaded = true; return; }
@@ -40,6 +45,13 @@ final class Env
         self::$loaded = true;
     }
 
+    /**
+     * Devuelve el valor de una variable de entorno, o el valor por defecto si no está definida.
+     *
+     * @param string $key
+     * @param string|null $default
+     * @return string|null
+     */
     public static function get(string $key, ?string $default = null): ?string
     {
         $value = $_ENV[$key] ?? $_SERVER[$key] ?? getenv($key);
@@ -49,6 +61,13 @@ final class Env
         return (string) $value;
     }
 
+    /**
+     * Devuelve el valor de una variable de entorno requerida.
+     *
+     * @param string $key
+     * @return string
+     * @throws ApiException cuando la variable falta.
+     */
     public static function require(string $key): string
     {
         $value = self::get($key);
@@ -58,6 +77,12 @@ final class Env
         return $value;
     }
 
+    /**
+     * Devuelve el tipo de cambio USD desde la variable de entorno PRECIO_USD.
+     *
+     * @return float
+     * @throws ApiException cuando la variable falta, no es numérica o no es mayor que 0.
+     */
     public static function usdRate(): float
     {
         $raw        = self::require('PRECIO_USD');

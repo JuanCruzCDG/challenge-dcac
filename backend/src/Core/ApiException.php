@@ -20,6 +20,11 @@ class ApiException extends RuntimeException
         $this->details = $details;
     }
 
+    /**
+     * Devuelve el código de estado HTTP de la excepción.
+     *
+     * @return int
+     */
     public function getStatusCode(): int
     {
         return (int) $this->getCode();

@@ -13,6 +13,11 @@ final class Database
     private static ?Database $instance = null;
     private PDO $connection;
 
+    /**
+     * Establece la conexión PDO singleton a la base de datos MySQL.
+     *
+     * @throws ApiException cuando falla la conexión.
+     */
     private function __construct()
     {
         $host    = Env::get('DB_HOST',    '127.0.0.1'   );
@@ -35,6 +40,11 @@ final class Database
         }
     }
 
+    /**
+     * Devuelve la instancia singleton de Database, inicializándola en la primera llamada.
+     *
+     * @return self
+     */
     public static function getInstance(): self
     {
         if (self::$instance === null) self::$instance = new self();
@@ -42,5 +52,10 @@ final class Database
         return self::$instance;
     }
 
+    /**
+     * Devuelve la instancia activa de la conexión PDO.
+     *
+     * @return PDO
+     */
     public function connection(): PDO { return $this->connection; }
 }
