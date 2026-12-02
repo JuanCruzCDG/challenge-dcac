@@ -14,6 +14,18 @@ use App\Config\Env;
 
 Autoloader::register(__DIR__ . '/../src');
 
+$requestUri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+$requestUri = rtrim($requestUri ?: '/', '/');
+if ($requestUri === '') {
+    $requestUri = '/';
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($requestUri === '/' || $requestUri === '/index.html')) {
+    header('Content-Type: text/html; charset=utf-8');
+    readfile(__DIR__ . '/app.html');
+    exit;
+}
+
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');

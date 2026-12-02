@@ -6,20 +6,16 @@ Implementación del challenge: API REST PHP nativa (MVC/arquitectura limpia) + M
 
 ```text
 backend/
-  public/           # Front controller (index.php) y .htaccess
+  public/           # Front controller, frontend estático servido por backend
   src/
-    Config/         # Env, Database (Singleton PDO)
-    Core/           # Router, Request, Response, ApiException, Autoloader
-    Entity/         # Product
-    Repository/     # ProductRepository (PDO prepared statements)
-    Service/        # ProductService (validación + conversión ARS->USD)
-    Controller/     # ProductController
-    Routes/         # api.php
-  database/init.sql # Creación DB/tabla productos
-frontend/
-  index.html        # UI de gestión de productos
-  css/styles.css    # Estilos retro 90s
-  js/app.js         # Consumo de API con fetch
+    Config/
+    Core/
+    Entity/
+    Repository/
+    Service/
+    Controller/
+    Routes/
+  database/init.sql
 docker-compose.yml
 ```
 
@@ -44,24 +40,14 @@ docker compose up --build -d
 ```
 
 Servicios:
-- API: `http://localhost:8080`
-- MySQL: `localhost:3306`
+- Aplicación (frontend + API): `http://localhost:7777`
+- MySQL: `localhost:5001`
 
 La base se inicializa con `backend/database/init.sql`.
 
 ## Frontend
 
-El frontend es HTML/CSS/JS puro en `frontend/`.
-
-1. Levantar la API con Docker (paso anterior).
-2. Abrir `frontend/index.html` en el navegador, o servir la carpeta con un servidor estático:
-
-```bash
-cd frontend
-python -m http.server 5500
-```
-
-3. Entrar a `http://localhost:5500` y verificar que la URL API apunte a `http://localhost:8080`.
+El frontend es HTML/CSS/JS puro y lo sirve el backend desde `backend/public/`. Al levantar el contenedor del backend, entrá a `http://localhost:7777` y aparece la interfaz.
 
 Desde la interfaz se puede listar, crear, editar y eliminar productos. Los precios en USD se muestran según `precio_usd` devuelto por la API.
 
@@ -80,7 +66,7 @@ Desde la interfaz se puede listar, crear, editar y eliminar productos. Los preci
 Crear:
 
 ```bash
-curl -X POST http://localhost:8080/productos \
+curl -X POST http://localhost:7777/productos \
   -H "Content-Type: application/json" \
   -d '{"nombre":"Mouse","descripcion":"Mouse inalámbrico","precio":15000.50}'
 ```
@@ -88,19 +74,19 @@ curl -X POST http://localhost:8080/productos \
 Listar:
 
 ```bash
-curl http://localhost:8080/productos
+curl http://localhost:7777/productos
 ```
 
 Detalle:
 
 ```bash
-curl http://localhost:8080/productos/1
+curl http://localhost:7777/productos/1
 ```
 
 Actualizar:
 
 ```bash
-curl -X PUT http://localhost:8080/productos/1 \
+curl -X PUT http://localhost:7777/productos/1 \
   -H "Content-Type: application/json" \
   -d '{"nombre":"Mouse Pro","descripcion":"Mouse inalámbrico","precio":18000}'
 ```
@@ -108,7 +94,7 @@ curl -X PUT http://localhost:8080/productos/1 \
 Eliminar:
 
 ```bash
-curl -X DELETE http://localhost:8080/productos/1
+curl -X DELETE http://localhost:7777/productos/1
 ```
 
 ## Formato de respuesta
